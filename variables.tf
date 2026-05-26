@@ -1,7 +1,15 @@
-# -----------------------------------------------------------------------------
-# Module-Specific Variables
-#
-# Note: Standard labeling variables (enabled, namespace, tenant, environment,
-# stage, name, delimiter, attributes, tags, label_order, etc.) are provided
-# by context.tf via the tf-label module.
-# -----------------------------------------------------------------------------
+variable "description" {
+  description = "Description of the REST API"
+  type        = string
+  default     = null
+}
+
+variable "endpoint_type" {
+  description = "Endpoint type (REGIONAL, EDGE, PRIVATE)"
+  type        = string
+  default     = "REGIONAL"
+  validation {
+    condition     = contains(["REGIONAL", "EDGE", "PRIVATE"], var.endpoint_type)
+    error_message = "endpoint_type must be REGIONAL, EDGE, or PRIVATE."
+  }
+}
