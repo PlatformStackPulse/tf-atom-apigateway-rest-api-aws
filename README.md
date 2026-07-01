@@ -3,9 +3,35 @@
 [![CI](https://github.com/PlatformStackPulse/tf-atom-apigateway-rest-api-aws/actions/workflows/ci.yml/badge.svg)](https://github.com/PlatformStackPulse/tf-atom-apigateway-rest-api-aws/actions/workflows/ci.yml)
 ![Terraform](https://img.shields.io/badge/terraform-%3E%3D1.6.0-blueviolet)
 
-## Purpose
+Terraform atom that creates an AWS API Gateway **REST API** (`aws_api_gateway_rest_api`), named and tagged via the [tf-label](https://github.com/PlatformStackPulse/tf-label) convention. It is the root building block a molecule composes resources, methods, integrations, and deployments onto.
 
-Terraform atom: AWS API Gateway REST API - creates a REST API.
+## Features
+
+- Creates a single `aws_api_gateway_rest_api` with a configurable `endpoint_type` (`REGIONAL`, `EDGE`, or `PRIVATE`, validated).
+- Name and tags derived from the tf-label context (`namespace`/`environment`/`stage`/`name`/…), so IDs are consistent across the fleet.
+- `enabled = false` provisions nothing (all outputs return `null`), for conditional composition.
+- Exposes `id`, `arn`, `execution_arn`, and `root_resource_id` outputs for downstream resources (methods, stages, deployments).
+
+## Usage
+
+```hcl
+module "rest_api" {
+  source = "git::https://github.com/PlatformStackPulse/tf-atom-apigateway-rest-api-aws.git?ref=v1.0.0"
+
+  # tf-label context (required)
+  namespace = "eg"
+  stage     = "prod"
+  name      = "public-api"
+
+  # module inputs (optional)
+  description   = "Public REST API"
+  endpoint_type = "REGIONAL"
+}
+
+output "rest_api_id" {
+  value = module.rest_api.id
+}
+```
 
 ## Module Documentation
 
@@ -69,3 +95,18 @@ Terraform atom: AWS API Gateway REST API - creates a REST API.
 | <a name="output_id"></a> [id](#output\_id) | ID of the REST API |
 | <a name="output_root_resource_id"></a> [root\_resource\_id](#output\_root\_resource\_id) | Root resource ID of the REST API |
 <!-- END_TF_DOCS -->
+
+## Tests
+
+Unit tests use the Terraform `test` framework with a mock AWS provider (no real AWS calls). They assert on plan-known values only — the tf-label id, planned resource counts, and input pass-throughs.
+
+```bash
+# Unit tests (mock provider, no credentials needed)
+terraform init -backend=false
+terraform test -test-directory=tests/unit
+
+# Or via the Makefile
+make test-unit
+```
+
+Integration tests (require AWS credentials) live under `tests/integration/` and run with `make test-integration`.
