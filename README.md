@@ -22,7 +22,7 @@ Terraform atom that creates an AWS API Gateway **REST API** (`aws_api_gateway_re
 
 ```hcl
 module "rest_api" {
-  source = "git::https://github.com/PlatformStackPulse/tf-atom-apigateway-rest-api-aws.git?ref=v1.0.0"
+  source = "git::https://github.com/PlatformStackPulse/tf-atom-apigateway-rest-api-aws.git?ref=v1.1.0"
 
   # tf-label context (required)
   namespace = "eg"
